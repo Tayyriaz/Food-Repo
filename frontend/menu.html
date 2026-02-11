@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Ghar Ka Khana</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="Logo/Gemini_Generated_Image_qxjw5dqxjw5dqxjw-remove-background.com.png" alt="Ghar Ka Khana Logo" class="navbar-logo">
+                <span>Ghar Ka Khana</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="menu.html">Menu</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.html">
+                            Cart <span class="badge bg-warning text-dark" id="cartBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="accountNav" style="display: none;">
+                        <a class="nav-link" href="account.html">Account</a>
+                    </li>
+                    <li class="nav-item" id="adminNav" style="display: none;">
+                        <a class="nav-link" href="admin.html">Admin</a>
+                    </li>
+                    <li class="nav-item" id="loginNav">
+                        <a class="nav-link" href="account.html">Login</a>
+                    </li>
+                    <li class="nav-item" id="logoutNav" style="display: none;">
+                        <a class="nav-link" href="#" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menu Section -->
+    <section class="py-5 mt-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="display-4 fw-bold">Our Menu</h1>
+                    <p class="lead text-muted">Delicious home-cooked meals</p>
+                </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" onclick="filterCategory('')">
+                            All
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="filterCategory('Breakfast')">
+                            Breakfast
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="filterCategory('Lunch')">
+                            Lunch
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="filterCategory('Dinner')">
+                            Dinner
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="filterCategory('Snacks')">
+                            Snacks
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <div class="row g-4" id="menuItems">
+                <!-- Items will be loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="Logo/Gemini_Generated_Image_qxjw5dqxjw5dqxjw-remove-background.com.png" alt="Ghar Ka Khana Logo" style="height: 65px; width: auto; margin-right: 10px;">
+                        <h5 class="mb-0 text-warning">Ghar Ka Khana</h5>
+                    </div>
+                    <p class="text-muted">Authentic home-cooked meals delivered fresh to your hostel in Ma Ali Town, Lahore. Taste the comfort of home, wherever you are.</p>
+                    <div class="social-links mt-3">
+                        <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://wa.me/923088410262" target="_blank" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                        <a href="#" title="Twitter"><i class="bi bi-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-warning mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="index.html"><i class="bi bi-house"></i> Home</a></li>
+                        <li class="mb-2"><a href="menu.html"><i class="bi bi-menu-button-wide"></i> Menu</a></li>
+                        <li class="mb-2"><a href="cart.html"><i class="bi bi-cart"></i> Cart</a></li>
+                        <li class="mb-2"><a href="account.html"><i class="bi bi-person"></i> Account</a></li>
+                        <li class="mb-2"><a href="tracking.html"><i class="bi bi-truck"></i> Track Order</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-warning mb-3">Contact Us</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="bi bi-geo-alt-fill text-warning"></i> Ma Ali Town, Lahore</li>
+                        <li class="mb-2"><i class="bi bi-telephone-fill text-warning"></i> +92 3XX-XXXXXXX</li>
+                        <li class="mb-2"><i class="bi bi-envelope-fill text-warning"></i> info@gharkakhana.com</li>
+                        <li class="mb-2"><i class="bi bi-clock-fill text-warning"></i> Daily: 10 AM - 10 PM</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-warning mb-3">Categories</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="menu.html?category=Breakfast"><i class="bi bi-sunrise"></i> Breakfast</a></li>
+                        <li class="mb-2"><a href="menu.html?category=Lunch"><i class="bi bi-sun"></i> Lunch</a></li>
+                        <li class="mb-2"><a href="menu.html?category=Dinner"><i class="bi bi-moon-stars"></i> Dinner</a></li>
+                        <li class="mb-2"><a href="menu.html?category=Snacks"><i class="bi bi-cup-hot"></i> Snacks</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="text-muted mb-0">&copy; 2024 Ghar Ka Khana. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-0">
+                        Made with <i class="bi bi-heart-fill text-danger"></i> for Hostel Students
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/923088410262?text=Hello! I'm interested in ordering food from Ghar Ka Khana." class="whatsapp-float" target="_blank" title="Chat on WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/menu.js"></script>
+</body>
+</html>

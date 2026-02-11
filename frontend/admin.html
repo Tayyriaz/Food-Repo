@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Ghar Ka Khana</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="Logo/Gemini_Generated_Image_qxjw5dqxjw5dqxjw-remove-background.com.png" alt="Ghar Ka Khana Logo" class="navbar-logo">
+                <span>Ghar Ka Khana</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">Menu</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.html">
+                            Cart <span class="badge bg-warning text-dark" id="cartBadge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="accountNav" style="display: none;">
+                        <a class="nav-link" href="account.html">Account</a>
+                    </li>
+                    <li class="nav-item" id="adminNav" style="display: none;">
+                        <a class="nav-link active" href="admin.html">Admin</a>
+                    </li>
+                    <li class="nav-item" id="loginNav">
+                        <a class="nav-link" href="account.html">Login</a>
+                    </li>
+                    <li class="nav-item" id="logoutNav" style="display: none;">
+                        <a class="nav-link" href="#" onclick="logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Dashboard -->
+    <section class="py-5 mt-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="display-4 fw-bold">Admin Dashboard</h1>
+                </div>
+            </div>
+
+            <!-- Not Admin Message -->
+            <div id="notAdmin" class="alert alert-danger" style="display: none;">
+                <i class="bi bi-exclamation-triangle"></i> Access denied. Admin privileges required.
+            </div>
+
+            <!-- Admin Content -->
+            <div id="adminContent">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button">
+                            <i class="bi bi-list-check"></i> Orders
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="menu-tab" data-bs-toggle="tab" data-bs-target="#menu" type="button">
+                            <i class="bi bi-menu-button-wide"></i> Menu Management
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Orders Tab -->
+                    <div class="tab-pane fade show active" id="orders" role="tabpanel">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="bi bi-list-check"></i> All Orders</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="loadingOrders" class="text-center py-3">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                                <div id="ordersList" class="table-responsive">
+                                    <!-- Orders table will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menu Management Tab -->
+                    <div class="tab-pane fade" id="menu" role="tabpanel">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Add New Menu Item</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="addMenuItemForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="itemName" class="form-label">Name *</label>
+                                            <input type="text" class="form-control" id="itemName" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="itemCategory" class="form-label">Category *</label>
+                                            <select class="form-select" id="itemCategory" required>
+                                                <option value="">Select Category</option>
+                                                <option value="Breakfast">Breakfast</option>
+                                                <option value="Lunch">Lunch</option>
+                                                <option value="Dinner">Dinner</option>
+                                                <option value="Snacks">Snacks</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="itemDescription" class="form-label">Description</label>
+                                        <textarea class="form-control" id="itemDescription" rows="2"></textarea>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="itemPrice" class="form-label">Price (PKR) *</label>
+                                            <input type="number" class="form-control" id="itemPrice" step="0.01" min="0" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="itemAvailable" class="form-label">Availability *</label>
+                                            <select class="form-select" id="itemAvailable" required>
+                                                <option value="true">Available</option>
+                                                <option value="false">Unavailable</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="itemImageUrl" class="form-label">Image URL</label>
+                                        <input type="url" class="form-control" id="itemImageUrl" placeholder="https://example.com/image.jpg">
+                                        <small class="text-muted">Or upload image below</small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="itemImageFile" class="form-label">Upload Image</label>
+                                        <input type="file" class="form-control" id="itemImageFile" accept="image/*">
+                                        <small class="text-muted">Select an image file (JPG, PNG, etc.)</small>
+                                    </div>
+                                    <div id="imagePreview" class="mb-3" style="display: none;">
+                                        <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-plus-circle"></i> Add Item
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0"><i class="bi bi-menu-button-wide"></i> Menu Items</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="loadingMenu" class="text-center py-3">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                                <div id="menuItemsList" class="row g-3">
+                                    <!-- Menu items will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Edit Menu Item Modal -->
+    <div class="modal fade" id="editMenuItemModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title"><i class="bi bi-pencil"></i> Edit Menu Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editMenuItemForm">
+                        <input type="hidden" id="editItemId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editItemName" class="form-label">Name *</label>
+                                <input type="text" class="form-control" id="editItemName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editItemCategory" class="form-label">Category *</label>
+                                <select class="form-select" id="editItemCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Breakfast">Breakfast</option>
+                                    <option value="Lunch">Lunch</option>
+                                    <option value="Dinner">Dinner</option>
+                                    <option value="Snacks">Snacks</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editItemDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="editItemDescription" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editItemPrice" class="form-label">Price (PKR) *</label>
+                                <input type="number" class="form-control" id="editItemPrice" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editItemAvailable" class="form-label">Availability *</label>
+                                <select class="form-select" id="editItemAvailable" required>
+                                    <option value="true">Available</option>
+                                    <option value="false">Unavailable</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editItemImageUrl" class="form-label">Image URL</label>
+                            <input type="url" class="form-control" id="editItemImageUrl" placeholder="https://example.com/image.jpg">
+                            <small class="text-muted">Or upload new image below</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editItemImageFile" class="form-label">Upload New Image</label>
+                            <input type="file" class="form-control" id="editItemImageFile" accept="image/*">
+                            <small class="text-muted">Select an image file (JPG, PNG, etc.)</small>
+                        </div>
+                        <div id="editImagePreview" class="mb-3">
+                            <p class="text-muted">Current Image:</p>
+                            <img id="editPreviewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; display: none;">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="saveEditMenuItem()">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="Logo/Gemini_Generated_Image_qxjw5dqxjw5dqxjw-remove-background.com.png" alt="Ghar Ka Khana Logo" style="height: 65px; width: auto; margin-right: 10px;">
+                        <h5 class="mb-0 text-warning">Ghar Ka Khana</h5>
+                    </div>
+                    <p class="text-muted">Authentic home-cooked meals delivered fresh to your hostel in Ma Ali Town, Lahore. Taste the comfort of home, wherever you are.</p>
+                    <div class="social-links mt-3">
+                        <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://wa.me/923088410262" target="_blank" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                        <a href="#" title="Twitter"><i class="bi bi-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-warning mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="index.html"><i class="bi bi-house"></i> Home</a></li>
+                        <li class="mb-2"><a href="menu.html"><i class="bi bi-menu-button-wide"></i> Menu</a></li>
+                        <li class="mb-2"><a href="cart.html"><i class="bi bi-cart"></i> Cart</a></li>
+                        <li class="mb-2"><a href="account.html"><i class="bi bi-person"></i> Account</a></li>
+                        <li class="mb-2"><a href="tracking.html"><i class="bi bi-truck"></i> Track Order</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-warning mb-3">Contact Us</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="bi bi-geo-alt-fill text-warning"></i> Ma Ali Town, Lahore</li>
+                        <li class="mb-2"><i class="bi bi-telephone-fill text-warning"></i> +92 3XX-XXXXXXX</li>
+                        <li class="mb-2"><i class="bi bi-envelope-fill text-warning"></i> info@gharkakhana.com</li>
+                        <li class="mb-2"><i class="bi bi-clock-fill text-warning"></i> Daily: 10 AM - 10 PM</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-warning mb-3">Categories</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="menu.html?category=Breakfast"><i class="bi bi-sunrise"></i> Breakfast</a></li>
+                        <li class="mb-2"><a href="menu.html?category=Lunch"><i class="bi bi-sun"></i> Lunch</a></li>
+                        <li class="mb-2"><a href="menu.html?category=Dinner"><i class="bi bi-moon-stars"></i> Dinner</a></li>
+                        <li class="mb-2"><a href="menu.html?category=Snacks"><i class="bi bi-cup-hot"></i> Snacks</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="text-muted mb-0">&copy; 2024 Ghar Ka Khana. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-0">
+                        Made with <i class="bi bi-heart-fill text-danger"></i> for Hostel Students
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/923088410262?text=Hello! I'm interested in ordering food from Ghar Ka Khana." class="whatsapp-float" target="_blank" title="Chat on WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
