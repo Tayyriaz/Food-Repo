@@ -15,6 +15,9 @@ git push origin main
 3. Name: `ghar-ka-khana-db`
 4. Click **"Create Database"**
 5. **Copy the Internal Database URL** (you'll need it)
+   - ✅ Go to your database → **"Connections"** tab
+   - ✅ Copy **"Internal Database URL"** (NOT External)
+   - ✅ Internal URL is faster and better for Render services
 
 ### Step 3: Deploy Backend
 1. Click **"New +"** → **"Web Service"**

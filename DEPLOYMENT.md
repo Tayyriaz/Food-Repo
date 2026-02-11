@@ -30,6 +30,10 @@ git push -u origin main
    - **Plan**: Free (or choose paid)
 4. Click "Create Database"
 5. **Important**: Copy the **Internal Database URL** (you'll need this)
+   - ✅ **Use Internal Database URL** - When backend and database are both on Render
+   - ❌ **Don't use External Database URL** - Only for connecting from outside Render
+   - Internal URL format: `postgresql://user:password@hostname:port/dbname`
+   - Internal URL is faster, more secure, and better for free tier
 
 ## Step 3: Deploy Backend API
 

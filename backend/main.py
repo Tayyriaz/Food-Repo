@@ -4,7 +4,7 @@ Integrates routes, SocketIO, and database.
 """
 from fastapi import FastAPI, Request, Depends, HTTPException, status, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 import socketio
@@ -40,12 +40,16 @@ app = FastAPI(
 # CORS configuration
 # Get frontend URL from environment or use defaults
 frontend_url = os.getenv("FRONTEND_URL", "")
+environment = os.getenv("ENVIRONMENT", "development")
+allow_all_origins = os.getenv("ALLOW_ALL_ORIGINS", "false").lower() == "true"
+
 origins = [
     "http://localhost:5500",  # VS Code Live Server
     "http://127.0.0.1:5500",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:8000",
+    "http://127.0.0.1:8000",
 ]
 
 # Add production frontend URL if provided
@@ -53,13 +57,23 @@ if frontend_url:
     origins.append(frontend_url)
     origins.append(frontend_url.replace("https://", "http://"))  # Also allow HTTP version
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Handle CORS - allow all origins in development/Docker
+if environment == "development" or allow_all_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],  # Allow all origins in development
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+else:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 # Initialize SocketIO
 sio = socketio.AsyncServer(
@@ -170,14 +184,52 @@ app.include_router(orders.router)
 static_dir = Path("backend/static/uploads")
 static_dir.mkdir(parents=True, exist_ok=True)
 
-# Mount static files
+# Mount static files for uploads
 app.mount("/static", StaticFiles(directory="backend/static"), name="static")
 
+# Serve frontend files
+frontend_dir = Path("frontend")
+if frontend_dir.exists():
+    # Serve frontend static files (CSS, JS, images, etc.)
+    app.mount("/css", StaticFiles(directory="frontend/css"), name="css")
+    app.mount("/js", StaticFiles(directory="frontend/js"), name="js")
+    app.mount("/Logo", StaticFiles(directory="frontend/Logo"), name="logo")
+    app.mount("/Video", StaticFiles(directory="frontend/Video"), name="video")
+    
+    # Serve frontend HTML files (catch-all route - must be registered last)
+    # This route will only match if no other route matched
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_frontend(full_path: str):
+        """
+        Serve frontend HTML files.
+        This catch-all route serves frontend files and should be registered last.
+        FastAPI will try API routes first, so this only matches unmatched paths.
+        """
+        # Serve index.html for root or empty path
+        if not full_path or full_path == "/" or full_path == "":
+            file_path = frontend_dir / "index.html"
+        else:
+            file_path = frontend_dir / full_path
+        
+        # If it's an HTML file, serve it
+        if file_path.exists() and file_path.suffix == ".html":
+            return FileResponse(file_path)
+        
+        # Try to serve other static files from frontend
+        if file_path.exists():
+            return FileResponse(file_path)
+        
+        # Default to index.html for SPA routing (for client-side routing)
+        index_path = frontend_dir / "index.html"
+        if index_path.exists():
+            return FileResponse(index_path)
+        
+        raise HTTPException(status_code=404, detail="File not found")
 
-# Root endpoint
-@app.get("/")
-async def root():
-    """Root endpoint."""
+# API Root endpoint (only if frontend is not being served)
+@app.get("/api")
+async def api_root():
+    """API root endpoint."""
     return {
         "message": "Welcome to Ghar Ka Khana API",
         "version": "1.0.0",
