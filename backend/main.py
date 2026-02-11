@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 import socketio
-from backend.database import engine, Base, get_db
+from backend.database import engine, Base, get_db, DATABASE_URL
 from backend.routes import auth, menu, orders
 from backend.sockets import register_socket_events, emit_order_update
 from backend.utils import decode_access_token
@@ -23,8 +23,79 @@ load_dotenv()
 # Create database tables
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Create database tables on startup."""
-    Base.metadata.create_all(bind=engine)
+    """Create database tables on startup and seed admin user if needed."""
+    print("\n" + "=" * 50)
+    print("🚀 Ghar Ka Khana API Starting Up...")
+    print("=" * 50)
+    try:
+        # Try to create tables, but don't fail if database isn't ready
+        Base.metadata.create_all(bind=engine)
+        print("✅ Database tables created/verified successfully")
+        
+        # Seed admin user and menu items if SEED_DATABASE env var is set or if admin doesn't exist
+        seed_database = os.getenv("SEED_DATABASE", "true").lower() == "true"
+        if seed_database:
+            try:
+                from backend.database import SessionLocal
+                from backend.models import User, MenuItem, UserRole
+                from backend.utils import get_password_hash
+                
+                db = SessionLocal()
+                try:
+                    # Get admin email from environment variable
+                    admin_email = os.getenv("ADMIN_EMAIL", "admin@gharkakhana.com").lower()
+                    existing_admin = db.query(User).filter(User.email.ilike(admin_email)).first()
+                    
+                    if not existing_admin:
+                        # Create admin user
+                        admin_password = os.getenv("ADMIN_PASSWORD", "admin123")
+                        admin_user = User(
+                            email=admin_email,
+                            hashed_password=get_password_hash(admin_password),
+                            role=UserRole.ADMIN
+                        )
+                        db.add(admin_user)
+                        db.commit()
+                        print(f"✅ Created admin user: {admin_email} / {admin_password}")
+                    else:
+                        print(f"✅ Admin user already exists: {admin_email}")
+                    
+                    # Check if menu items exist
+                    menu_count = db.query(MenuItem).count()
+                    if menu_count == 0:
+                        # Import menu items from seed_data
+                        from backend.seed_data import menu_items
+                        created_count = 0
+                        for item_data in menu_items:
+                            existing_item = db.query(MenuItem).filter(MenuItem.name == item_data["name"]).first()
+                            if not existing_item:
+                                menu_item = MenuItem(**item_data)
+                                db.add(menu_item)
+                                created_count += 1
+                        db.commit()
+                        print(f"✅ Created {created_count} menu items")
+                    else:
+                        print(f"✅ Menu items already exist ({menu_count} items)")
+                        
+                except Exception as e:
+                    db.rollback()
+                    print(f"⚠️  Warning: Could not seed database: {e}")
+                    print("   This is okay if data already exists")
+                finally:
+                    db.close()
+            except Exception as e:
+                print(f"⚠️  Warning: Database seeding skipped: {e}")
+        else:
+            print("ℹ️  Database seeding skipped (SEED_DATABASE=false)")
+            
+    except Exception as e:
+        # Log error but don't crash - tables might already exist or DB might not be ready
+        print(f"⚠️  Warning: Could not create database tables: {e}")
+        print("   This is okay if tables already exist or database will be ready soon")
+    print("✅ Application startup complete")
+    print("=" * 50 + "\n")
+    import sys
+    sys.stdout.flush()
     yield
     # Cleanup if needed
 
@@ -76,9 +147,10 @@ else:
         allow_headers=["*"],
     )
 
-# Initialize SocketIO
+# Initialize SocketIO with CORS matching FastAPI settings
+socketio_cors_origins = "*" if (environment == "development" or allow_all_origins or not frontend_url) else origins
 sio = socketio.AsyncServer(
-    cors_allowed_origins=origins,
+    cors_allowed_origins=socketio_cors_origins,
     async_mode="asgi"
 )
 
@@ -192,13 +264,14 @@ app.mount("/static", StaticFiles(directory="backend/static"), name="static")
 frontend_dir = Path("frontend")
 if frontend_dir.exists():
     # Serve frontend static files (CSS, JS, images, etc.)
+    # These mounts must come before the catch-all route
     app.mount("/css", StaticFiles(directory="frontend/css"), name="css")
     app.mount("/js", StaticFiles(directory="frontend/js"), name="js")
     app.mount("/Logo", StaticFiles(directory="frontend/Logo"), name="logo")
     app.mount("/Video", StaticFiles(directory="frontend/Video"), name="video")
     
-    # Serve frontend HTML files (catch-all route - must be registered last)
-    # This route will only match if no other route matched
+    # Serve frontend HTML files (catch-all route - must be registered LAST)
+    # FastAPI will try API routes first, so this only matches unmatched paths
     @app.get("/{full_path:path}", include_in_schema=False)
     async def serve_frontend(full_path: str):
         """
@@ -206,6 +279,10 @@ if frontend_dir.exists():
         This catch-all route serves frontend files and should be registered last.
         FastAPI will try API routes first, so this only matches unmatched paths.
         """
+        # Skip API routes and static mounts
+        if full_path.startswith(("api/", "auth/", "menu/", "orders/", "static/", "css/", "js/", "Logo/", "Video/", "docs", "openapi.json", "health")):
+            raise HTTPException(status_code=404, detail="Not found")
+        
         # Serve index.html for root or empty path
         if not full_path or full_path == "/" or full_path == "":
             file_path = frontend_dir / "index.html"
@@ -216,8 +293,8 @@ if frontend_dir.exists():
         if file_path.exists() and file_path.suffix == ".html":
             return FileResponse(file_path)
         
-        # Try to serve other static files from frontend
-        if file_path.exists():
+        # Try to serve other static files from frontend (if they exist)
+        if file_path.exists() and file_path.is_file():
             return FileResponse(file_path)
         
         # Default to index.html for SPA routing (for client-side routing)
@@ -310,6 +387,16 @@ app.state.sio = sio
 
 # Wrap FastAPI app with SocketIO
 socket_app = socketio.ASGIApp(sio, app)
+
+# Print startup information
+import sys
+print("=" * 50)
+print("Starting Ghar Ka Khana API Server")
+print(f"Environment: {environment}")
+print(f"Database URL configured: {bool(DATABASE_URL)}")
+print(f"CORS: {'All origins allowed' if allow_all_origins or environment == 'development' else 'Restricted'}")
+print("=" * 50)
+sys.stdout.flush()
 
 # Export socket_app as the main ASGI app for uvicorn
 # Routes can access sio via request.app.app.state.sio (app -> FastAPI app -> state -> sio)

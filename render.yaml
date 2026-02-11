@@ -14,8 +14,18 @@ services:
         value: production
       - key: ALLOW_ALL_ORIGINS
         value: "true"
+      - key: SEED_DATABASE
+        value: "true"
+      - key: ADMIN_EMAIL
+        value: "admin@gharkakhana.com"
+      - key: ADMIN_PASSWORD
+        value: "admin123"
     healthCheckPath: /health
     plan: free
+    # Free tier optimizations
+    autoDeploy: true
+    # Health check settings for free tier
+    # Render will ping /health every few minutes to keep service awake
 
   - type: pg
     name: ghar-ka-khana-db

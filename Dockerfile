@@ -22,4 +22,5 @@ EXPOSE 8000
 # Run the application
 # Use PORT environment variable for Render, default to 8000
 # Render automatically sets PORT, so we use shell form to access it
-CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Add --log-level info to see startup logs
+CMD sh -c "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000} --log-level info"

@@ -18,29 +18,8 @@ const API_BASE_URL = (() => {
     
     // If running on Render or production domain
     if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-        // Check if we're on Render static site - backend might be different domain
-        // Try to detect backend URL from common Render patterns
-        const hostname = window.location.hostname;
-        
-        // If frontend is on render.com, backend might be on different subdomain
-        // Example: frontend: ghar-ka-khana-frontend.onrender.com
-        //          backend:  ghar-ka-khana-api.onrender.com
-        if (hostname.includes('onrender.com')) {
-            // Try to construct backend URL from frontend URL
-            const frontendName = hostname.split('.')[0];
-            // Common pattern: frontend-name -> api-name
-            const backendName = frontendName.replace('-frontend', '-api').replace('frontend', 'api');
-            const backendUrl = `https://${backendName}.onrender.com`;
-            
-            // Log for debugging
-            console.log('Detected Render deployment, trying backend URL:', backendUrl);
-            
-            // Return constructed URL (user should set meta tag for exact URL)
-            // For now, return same origin and let user set meta tag
-            return window.location.origin;
-        }
-        
-        // Use same origin for production (if frontend is served from same domain)
+        // Production: Use same origin (backend serves frontend from same domain)
+        // This ensures everything works on single URL
         return window.location.origin;
     }
     // Development - use localhost

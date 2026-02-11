@@ -19,11 +19,20 @@ if database_url.startswith("postgres://"):
 DATABASE_URL = database_url
 
 # Create engine with connection pooling
+# Optimized for Render free tier: smaller pool size
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_ping=True,  # Verify connections before using
-    pool_size=10,
-    max_overflow=20
+    pool_pre_ping=True,  # Verify connections before using (important for free tier)
+    pool_size=5,  # Reduced for free tier (was 10)
+    max_overflow=10,  # Reduced for free tier (was 20)
+    pool_recycle=3600,  # Recycle connections after 1 hour (free tier optimization)
+    connect_args={
+        "connect_timeout": 10,  # Connection timeout
+        "keepalives": 1,  # Keep connections alive
+        "keepalives_idle": 30,  # Idle time before keepalive
+        "keepalives_interval": 10,  # Keepalive interval
+        "keepalives_count": 5,  # Keepalive count
+    }
 )
 
 # Session factory
