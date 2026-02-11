@@ -53,15 +53,26 @@ async function apiRequest(endpoint, options = {}) {
     
     try {
         const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
-        const data = await response.json();
+        
+        // Check if response is JSON
+        let data;
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+            throw new Error(`Server returned non-JSON: ${text.substring(0, 100)}`);
+        }
         
         if (!response.ok) {
-            throw new Error(data.detail || 'Request failed');
+            throw new Error(data.detail || data.message || 'Request failed');
         }
         
         return data;
     } catch (error) {
         console.error('API Error:', error);
+        console.error('Endpoint:', `${API_BASE_URL}${endpoint}`);
+        console.error('Error details:', error.message);
         throw error;
     }
 }

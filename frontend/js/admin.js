@@ -54,8 +54,12 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 function checkAdminAccess() {
     const user = getCurrentUser();
+    const storedRole = localStorage.getItem('userRole');
     
-    if (!isLoggedIn() || !user || user.role !== 'admin') {
+    // Check role from token or localStorage (normalize to lowercase)
+    const userRole = (user?.role || storedRole || '').toLowerCase();
+    
+    if (!isLoggedIn() || !user || (userRole !== 'admin' && userRole !== 'ADMIN')) {
         const notAdmin = document.getElementById('notAdmin');
         const adminContent = document.getElementById('adminContent');
         
@@ -63,6 +67,11 @@ function checkAdminAccess() {
         if (adminContent) adminContent.style.display = 'none';
         return false;
     }
+    
+    const notAdmin = document.getElementById('notAdmin');
+    const adminContent = document.getElementById('adminContent');
+    if (notAdmin) notAdmin.style.display = 'none';
+    if (adminContent) adminContent.style.display = 'block';
     
     return true;
 }

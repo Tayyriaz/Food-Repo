@@ -19,9 +19,11 @@ function getCurrentUser() {
     try {
         // Decode JWT token (simple base64 decode, not full verification)
         const payload = JSON.parse(atob(token.split('.')[1]));
+        // Normalize role to lowercase for comparison
+        const role = payload.role ? payload.role.toLowerCase() : null;
         return {
             id: parseInt(payload.sub),
-            role: payload.role,
+            role: role,
         };
     } catch (error) {
         console.error('Error decoding token:', error);
@@ -35,6 +37,10 @@ function getCurrentUser() {
 function updateNavigation() {
     const isAuth = isLoggedIn();
     const user = getCurrentUser();
+    const storedRole = localStorage.getItem('userRole');
+    
+    // Normalize role for comparison (case-insensitive)
+    const userRole = (user?.role || storedRole || '').toLowerCase();
     
     const loginNav = document.getElementById('loginNav');
     const logoutNav = document.getElementById('logoutNav');
@@ -44,8 +50,9 @@ function updateNavigation() {
     if (loginNav) loginNav.style.display = isAuth ? 'none' : 'block';
     if (logoutNav) logoutNav.style.display = isAuth ? 'block' : 'none';
     if (accountNav) accountNav.style.display = isAuth ? 'block' : 'none';
-    if (adminNav && user) {
-        adminNav.style.display = user.role === 'admin' ? 'block' : 'none';
+    if (adminNav) {
+        // Show admin nav if role is admin (case-insensitive)
+        adminNav.style.display = (userRole === 'admin') ? 'block' : 'none';
     }
 }
 

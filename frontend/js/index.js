@@ -4,8 +4,10 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
+        console.log('Loading popular items, API_BASE_URL:', API_BASE_URL);
         // Load popular items (first 6 items)
         const items = await menuAPI.getItems();
+        console.log('Items loaded:', items.length);
         const popularItems = items.slice(0, 6);
         
         const container = document.getElementById('popularItems');
@@ -52,9 +54,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                 `;
             }).join('');
+        } else if (container) {
+            container.innerHTML = '<div class="col-12"><p class="text-center text-muted">No menu items available. Please check if database is seeded.</p></div>';
         }
     } catch (error) {
         console.error('Error loading popular items:', error);
+        console.error('Error message:', error.message);
+        const container = document.getElementById('popularItems');
+        if (container) {
+            container.innerHTML = `<div class="col-12"><p class="text-center text-danger">Error loading menu: ${error.message || 'Please check console and ensure backend is running'}</p></div>`;
+        }
     }
 });
 

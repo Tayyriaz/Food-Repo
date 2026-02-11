@@ -20,7 +20,10 @@ async function loadMenuItems(category = '') {
         if (spinner) spinner.style.display = 'block';
         if (container) container.innerHTML = '';
         
+        console.log('Loading menu items, API_BASE_URL:', API_BASE_URL);
         const items = await menuAPI.getItems(category);
+        console.log('Menu items loaded:', items.length);
+        
         allMenuItems = items;
         
         if (spinner) spinner.style.display = 'none';
@@ -28,15 +31,16 @@ async function loadMenuItems(category = '') {
         if (container && items.length > 0) {
             container.innerHTML = items.map(item => createMenuItemCard(item)).join('');
         } else if (container) {
-            container.innerHTML = '<div class="col-12"><p class="text-center text-muted">No items found.</p></div>';
+            container.innerHTML = '<div class="col-12"><p class="text-center text-muted">No items found. Please add menu items from admin panel.</p></div>';
         }
     } catch (error) {
         console.error('Error loading menu items:', error);
+        console.error('Error message:', error.message);
         if (spinner) spinner.style.display = 'none';
         if (container) {
-            container.innerHTML = '<div class="col-12"><p class="text-center text-danger">Error loading menu items.</p></div>';
+            container.innerHTML = `<div class="col-12"><p class="text-center text-danger">Error loading menu items: ${error.message || 'Unknown error'}</p></div>`;
         }
-        showToast('Error loading menu items', 'danger');
+        showToast(`Error loading menu items: ${error.message || 'Please check console'}`, 'danger');
     }
 }
 

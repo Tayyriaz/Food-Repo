@@ -91,20 +91,31 @@ async function handleLogin(e) {
     try {
         const response = await authAPI.login(email, password);
         
+        if (!response || !response.access_token) {
+            throw new Error('Invalid response from server');
+        }
+        
         localStorage.setItem('token', response.access_token);
         localStorage.setItem('userId', response.user_id);
         localStorage.setItem('userRole', response.role);
         
+        console.log('Login successful, role:', response.role);
         updateNavigation();
         showToast('Login successful!', 'success');
         
+        // Redirect based on role
         setTimeout(() => {
-            window.location.href = 'index.html';
+            if (response.role && response.role.toLowerCase() === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'index.html';
+            }
         }, 1000);
         
     } catch (error) {
         console.error('Login error:', error);
-        showToast(error.message || 'Login failed', 'danger');
+        console.error('Error details:', error.message);
+        showToast(error.message || 'Login failed. Please check your credentials.', 'danger');
     }
 }
 
