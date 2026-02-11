@@ -57,11 +57,12 @@ if frontend_url:
     origins.append(frontend_url)
     origins.append(frontend_url.replace("https://", "http://"))  # Also allow HTTP version
 
-# Handle CORS - allow all origins in development/Docker
-if environment == "development" or allow_all_origins:
+# Handle CORS - allow all origins in development/Docker or if ALLOW_ALL_ORIGINS is true
+# In production without FRONTEND_URL, allow all origins to prevent CORS issues
+if environment == "development" or allow_all_origins or not frontend_url:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],  # Allow all origins in development
+        allow_origins=["*"],  # Allow all origins if no FRONTEND_URL set
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
