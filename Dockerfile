@@ -20,4 +20,6 @@ COPY frontend/ ./frontend/
 EXPOSE 8000
 
 # Run the application
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# Use PORT environment variable for Render, default to 8000
+# Render automatically sets PORT, so we use shell form to access it
+CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

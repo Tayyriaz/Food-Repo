@@ -67,17 +67,22 @@ async def login(user_data: UserLogin, db: Session = Depends(get_db)):
     # Find user by email
     user = db.query(User).filter(User.email == user_data.email).first()
     if not user:
+        print(f"Login attempt failed: User not found - {user_data.email}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password"
         )
     
     # Verify password
-    if not verify_password(user_data.password, user.hashed_password):
+    password_valid = verify_password(user_data.password, user.hashed_password)
+    if not password_valid:
+        print(f"Login attempt failed: Invalid password for user - {user_data.email}")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password"
         )
+    
+    print(f"Login successful: {user_data.email} (Role: {user.role.value})")
     
     # Create access token
     access_token = create_access_token(
